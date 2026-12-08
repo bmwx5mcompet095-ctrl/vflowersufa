@@ -1,3 +1,5 @@
+import { CONFIG } from './data';
+
 export interface ImageAssetMeta {
   src: string;
   width: number;
@@ -105,66 +107,18 @@ export interface GalleryWorkItem {
   focus: string;
 }
 
-// Only clean bouquet & grass composition photos (no shop interior photos)
-export const GALLERY_WORK_IMAGES: GalleryWorkItem[] = [
-  {
-    id: 'work-grass',
-    src: '/images/work-grass.webp',
-    alt: 'Минималистичная композиция из злаков, пампасной травы и эвкалипта в керамической вазе',
-    width: 896,
-    height: 1200,
-    placeholderBg: '#EAE6DF',
-    variant: 'tall',
-    focus: 'center center',
-  },
-  {
-    id: 'work-pink',
-    src: '/images/work-pink-carnations.webp',
-    alt: 'Букет в ягодно-розовых и бордовых оттенках в пудровой упаковке',
-    width: 872,
-    height: 1226,
-    placeholderBg: '#EAD9DE',
-    variant: 'medium',
-    focus: 'center 45%',
-  },
-  {
-    id: 'work-cream',
-    src: '/images/work-cream-roses.webp',
-    alt: 'Круглая сборка в сливочно-кремовых и белых тонах',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#EAE4DE',
-    variant: 'medium',
-    focus: 'center 48%',
-  },
-  {
-    id: 'work-lilac',
-    src: '/images/work-lilac.webp',
-    alt: 'Сиренево-белый букет в лавандовой тишью',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#E3DCEB',
-    variant: 'tall',
-    focus: 'center 52%',
-  },
-  {
-    id: 'work-white',
-    src: '/images/nyud-white-roses.webp',
-    alt: 'Объёмный букет из кремово-белых бутонов в матовой упаковке',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#EAE7E4',
-    variant: 'medium',
-    focus: 'center 52%',
-  },
-  {
-    id: 'work-blue',
-    src: '/images/work-blue-peach.webp',
-    alt: 'Букет в небесно-голубых и тёплых персиковых оттенках',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#DCE3E8',
-    variant: 'medium',
-    focus: 'center 50%',
-  },
-];
+export const GALLERY_WORK_IMAGES: GalleryWorkItem[] = CONFIG.works
+  .filter((item) => item.src.trim().length > 0)
+  .map((item, idx) => {
+    const asset = resolveImageAsset(item.src);
+    return {
+      id: `work-${idx + 1}`,
+      src: asset.src,
+      alt: item.alt || CONFIG.shopName,
+      width: asset.width,
+      height: asset.height,
+      placeholderBg: asset.placeholderBg,
+      variant: item.variant || 'medium',
+      focus: item.focus || 'center center',
+    };
+  });

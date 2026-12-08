@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bouquet, DELIVERY_AND_PAYMENT, MESSENGERS } from '../data';
+import {
+  Bouquet,
+  CONFIG,
+  buildOrderUrlWithText,
+  formatRuPrice,
+} from '../data';
 import { resolveImageAsset } from '../imageMap';
+import { LegalDocSlug } from '../legalData';
 import {
   ArrowUpRightIcon,
   CloseIcon,
@@ -17,6 +23,7 @@ interface CartModalProps {
   items: CartItem[];
   onClose: () => void;
   onGoToCatalog: () => void;
+  onOpenLegal: (slug: LegalDocSlug) => void;
   onUpdateQuantity: (bouquetId: string, delta: number) => void;
   onRemoveItem: (bouquetId: string) => void;
 }
@@ -36,6 +43,7 @@ interface CheckoutFormState {
   cardText: string;
   comment: string;
   paymentMethod: string;
+  consentAccepted: boolean;
 }
 
 const CHECKOUT_STORAGE_KEY = 'vtsvetakh_checkout_v1';
@@ -70,8 +78,13 @@ function createDefaultFormState(): CheckoutFormState {
     asap: false,
     cardText: '',
     comment: '',
-    paymentMethod: DELIVERY_AND_PAYMENT.paymentMethods[0] || 'Картой',
+    paymentMethod: CONFIG.paymentMethods[0] || '',
+    consentAccepted: false,
   };
+}
+
+function pickBoundedString(value: unknown, maxLen: number): string {
+  return typeof value === 'string' ? value.slice(0, maxLen) : '';
 }
 
 function loadCheckoutForm(): CheckoutFormState {
@@ -79,30 +92,45 @@ function loadCheckoutForm(): CheckoutFormState {
   try {
     const raw = window.localStorage.getItem(CHECKOUT_STORAGE_KEY);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
     if (!parsed || typeof parsed !== 'object') return fallback;
 
     const todayIso = getLocalTodayIso();
+    const rawDate = pickBoundedString(parsed.date, 10);
     const validDate =
-      typeof parsed.date === 'string' && parsed.date >= todayIso
-        ? parsed.date
+      /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && rawDate >= todayIso
+        ? rawDate
         : todayIso;
 
-    const validPayment = DELIVERY_AND_PAYMENT.paymentMethods.includes(
-      parsed.paymentMethod
-    )
-      ? parsed.paymentMethod
+    const rawTime = pickBoundedString(parsed.time, 5);
+    const validTime = /^\d{2}:\d{2}$/.test(rawTime) ? rawTime : '';
+
+    const rawPayment = pickBoundedString(parsed.paymentMethod, 40);
+    const validPayment = CONFIG.paymentMethods.includes(rawPayment)
+      ? rawPayment
       : fallback.paymentMethod;
 
     return {
-      ...fallback,
-      ...parsed,
       deliveryType:
         parsed.deliveryType === 'Доставка' ? 'Доставка' : 'Самовывоз',
+      customerName: pickBoundedString(parsed.customerName, 80),
+      customerPhone: formatRuPhoneMask(
+        pickBoundedString(parsed.customerPhone, 22)
+      ),
+      address: pickBoundedString(parsed.address, 180),
+      addressDetails: pickBoundedString(parsed.addressDetails, 100),
       otherRecipient: Boolean(parsed.otherRecipient),
-      asap: Boolean(parsed.asap),
+      recipientName: pickBoundedString(parsed.recipientName, 80),
+      recipientPhone: formatRuPhoneMask(
+        pickBoundedString(parsed.recipientPhone, 22)
+      ),
       date: validDate,
+      time: validTime,
+      asap: Boolean(parsed.asap),
+      cardText: pickBoundedString(parsed.cardText, 250),
+      comment: pickBoundedString(parsed.comment, 300),
       paymentMethod: validPayment,
+      consentAccepted: Boolean(parsed.consentAccepted),
     };
   } catch {
     return fallback;
@@ -117,15 +145,11 @@ function saveCheckoutForm(form: CheckoutFormState): void {
   }
 }
 
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat('ru-RU').format(value);
-}
-
-function formatRuPhoneMask(rawValue: string): string {
+function formatRuPhoneMask(rawValue: string, prevValue = ''): string {
   if (!rawValue.trim() || rawValue.trim() === '+') return '';
   let digits = rawValue.replace(/\D/g, '');
   if (!digits) return '';
-  if (digits === '7' && rawValue.trim().length <= 2) {
+  if (rawValue.length < prevValue.length && digits === '7') {
     return '';
   }
   if (digits.startsWith('8')) {
@@ -198,6 +222,7 @@ export function CartModal({
   items,
   onClose,
   onGoToCatalog,
+  onOpenLegal,
   onUpdateQuantity,
   onRemoveItem,
 }: CartModalProps) {
@@ -316,6 +341,10 @@ export function CartModal({
       : ''
     : '';
 
+  const consentError = !form.consentAccepted
+    ? 'Отметьте согласие на обработку персональных данных'
+    : '';
+
   const showError = (field: string, msg: string) =>
     Boolean((submitted || touched[field]) && msg);
 
@@ -327,7 +356,8 @@ export function CartModal({
     !recipientNameError &&
     !recipientPhoneError &&
     !dateError &&
-    !timeError;
+    !timeError &&
+    !consentError;
 
   const totalSum = items.reduce(
     (sum, item) => sum + item.bouquet.price * item.quantity,
@@ -337,7 +367,7 @@ export function CartModal({
   const buildOrderText = (): string => {
     const lines = items.map(
       (item, index) =>
-        `${index + 1}) ${item.bouquet.name} × ${item.quantity} — ${formatPrice(
+        `${index + 1}) ${item.bouquet.name} × ${item.quantity} — ${formatRuPrice(
           item.bouquet.price * item.quantity
         )} ₽`
     );
@@ -345,7 +375,7 @@ export function CartModal({
     const parts = [
       'Здравствуйте! Хочу оформить заказ:',
       ...lines,
-      `Итого: ${formatPrice(totalSum)} ₽`,
+      `Итого: ${formatRuPrice(totalSum)} ₽`,
       `Получение: ${form.deliveryType}`,
       `Заказчик: ${form.customerName.trim() || '—'}, ${
         form.customerPhone.trim() || '—'
@@ -374,7 +404,9 @@ export function CartModal({
     parts.push(
       `Время: ${form.asap ? 'как можно скорее' : form.time || 'не указано'}`
     );
-    parts.push(`Способ оплаты: ${form.paymentMethod}`);
+    if (form.paymentMethod) {
+      parts.push(`Способ оплаты: ${form.paymentMethod}`);
+    }
 
     if (form.cardText.trim()) {
       parts.push(`Текст открытки: ${form.cardText.trim()}`);
@@ -387,9 +419,21 @@ export function CartModal({
   };
 
   const orderText = buildOrderText();
-  const whatsappUrl = `${MESSENGERS.whatsapp}?text=${encodeURIComponent(
-    orderText
-  )}`;
+  const whatsappRaw = CONFIG.whatsapp.trim();
+  const orderLinkRaw = CONFIG.orderLink.trim();
+  const telegramRaw = CONFIG.telegram.trim();
+  const vkRaw = CONFIG.vk.trim();
+
+  const whatsappUrl = whatsappRaw
+    ? buildOrderUrlWithText(whatsappRaw, orderText)
+    : '';
+  const customOrderLinkUrl =
+    orderLinkRaw && orderLinkRaw !== whatsappRaw
+      ? buildOrderUrlWithText(orderLinkRaw, orderText)
+      : '';
+  const hasAnyChannel = Boolean(
+    whatsappUrl || customOrderLinkUrl || telegramRaw || vkRaw
+  );
 
   const handleCopyOnly = async () => {
     const copied = await copyTextToClipboard(orderText);
@@ -416,6 +460,7 @@ export function CartModal({
       recipientPhone: true,
       date: true,
       time: true,
+      consentAccepted: true,
     });
     if (!isFormValid) return;
     setStep('messengers');
@@ -531,56 +576,92 @@ export function CartModal({
                   Изменить данные
                 </button>
                 <span className="body-text tabular-price">
-                  {formatPrice(totalSum)} ₽
+                  {formatRuPrice(totalSum)} ₽
                 </span>
               </div>
 
               <p className="body-text muted-text">
-                Выберите мессенджер для отправки заказа флористу:
+                {hasAnyChannel
+                  ? 'Выберите мессенджер для отправки заказа флористу:'
+                  : 'Скопируйте текст заказа для отправки флористу:'}
               </p>
 
               <div className="cart-messengers-list">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="messenger-pill-row"
-                  onClick={handleSelectWhatsApp}
-                >
-                  <span className="messenger-row-title">WhatsApp</span>
-                  <span className="messenger-row-action">
-                    <span>Открыть с текстом</span>
-                    <ArrowUpRightIcon size={16} />
-                  </span>
-                </a>
+                {customOrderLinkUrl && (
+                  <a
+                    href={customOrderLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="messenger-pill-row"
+                    onClick={handleSelectWhatsApp}
+                  >
+                    <span className="messenger-row-title">Оформить заказ</span>
+                    <span className="messenger-row-action">
+                      <span>Открыть с текстом</span>
+                      <ArrowUpRightIcon size={16} />
+                    </span>
+                  </a>
+                )}
 
-                <a
-                  href={MESSENGERS.telegram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="messenger-pill-row"
-                  onClick={() => handleSelectCopyMessenger('Telegram')}
-                >
-                  <span className="messenger-row-title">Telegram</span>
-                  <span className="messenger-row-action">
-                    <span>Скопировать и открыть</span>
-                    <ArrowUpRightIcon size={16} />
-                  </span>
-                </a>
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="messenger-pill-row"
+                    onClick={handleSelectWhatsApp}
+                  >
+                    <span className="messenger-row-title">WhatsApp</span>
+                    <span className="messenger-row-action">
+                      <span>Открыть с текстом</span>
+                      <ArrowUpRightIcon size={16} />
+                    </span>
+                  </a>
+                )}
 
-                <a
-                  href={MESSENGERS.vk}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="messenger-pill-row"
-                  onClick={() => handleSelectCopyMessenger('ВКонтакте')}
-                >
-                  <span className="messenger-row-title">ВКонтакте</span>
-                  <span className="messenger-row-action">
-                    <span>Скопировать и открыть</span>
-                    <ArrowUpRightIcon size={16} />
-                  </span>
-                </a>
+                {telegramRaw && (
+                  <a
+                    href={telegramRaw}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="messenger-pill-row"
+                    onClick={() => handleSelectCopyMessenger('Telegram')}
+                  >
+                    <span className="messenger-row-title">Telegram</span>
+                    <span className="messenger-row-action">
+                      <span>Скопировать и открыть</span>
+                      <ArrowUpRightIcon size={16} />
+                    </span>
+                  </a>
+                )}
+
+                {vkRaw && (
+                  <a
+                    href={vkRaw}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="messenger-pill-row"
+                    onClick={() => handleSelectCopyMessenger('ВКонтакте')}
+                  >
+                    <span className="messenger-row-title">ВКонтакте</span>
+                    <span className="messenger-row-action">
+                      <span>Скопировать и открыть</span>
+                      <ArrowUpRightIcon size={16} />
+                    </span>
+                  </a>
+                )}
+
+                {!hasAnyChannel && (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={handleCopyOnly}
+                  >
+                    <span>
+                      {copiedButton ? 'Скопировано ✓' : 'Скопировать текст'}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           ) : (
@@ -650,7 +731,7 @@ export function CartModal({
                           </div>
 
                           <span className="body-text tabular-price">
-                            {formatPrice(bouquet.price * quantity)} ₽
+                            {formatRuPrice(bouquet.price * quantity)} ₽
                           </span>
                         </div>
                       </div>
@@ -693,6 +774,8 @@ export function CartModal({
                     <span className="cap-label muted-text">Имя *</span>
                     <input
                       type="text"
+                      maxLength={80}
+                      autoComplete="name"
                       className={`soft-input${
                         showError('customerName', nameError) ? ' is-invalid' : ''
                       }`}
@@ -713,6 +796,8 @@ export function CartModal({
                     <input
                       type="tel"
                       inputMode="tel"
+                      maxLength={22}
+                      autoComplete="tel"
                       className={`soft-input${
                         showError('customerPhone', phoneError)
                           ? ' is-invalid'
@@ -724,7 +809,7 @@ export function CartModal({
                       onChange={(e) =>
                         updateField(
                           'customerPhone',
-                          formatRuPhoneMask(e.target.value)
+                          formatRuPhoneMask(e.target.value, form.customerPhone)
                         )
                       }
                     />
@@ -742,10 +827,16 @@ export function CartModal({
                       </span>
                       <input
                         type="text"
+                        maxLength={180}
+                        autoComplete="street-address"
                         className={`soft-input${
                           showError('address', addressError) ? ' is-invalid' : ''
                         }`}
-                        placeholder="Уфа, ул. Энтузиастов, 15, кв. 12"
+                        placeholder={
+                          CONFIG.address
+                            ? `${CONFIG.address}, кв. 12`
+                            : 'Улица, дом, кв./офис'
+                        }
                         value={form.address}
                         onBlur={() => markTouched('address')}
                         onChange={(e) => updateField('address', e.target.value)}
@@ -761,6 +852,7 @@ export function CartModal({
                       </span>
                       <input
                         type="text"
+                        maxLength={100}
                         className="soft-input"
                         placeholder="Подъезд 2, этаж 4, домофон 12"
                         value={form.addressDetails}
@@ -791,6 +883,7 @@ export function CartModal({
                       </span>
                       <input
                         type="text"
+                        maxLength={80}
                         className={`soft-input${
                           showError('recipientName', recipientNameError)
                             ? ' is-invalid'
@@ -817,6 +910,7 @@ export function CartModal({
                       <input
                         type="tel"
                         inputMode="tel"
+                        maxLength={22}
                         className={`soft-input${
                           showError('recipientPhone', recipientPhoneError)
                             ? ' is-invalid'
@@ -828,7 +922,10 @@ export function CartModal({
                         onChange={(e) =>
                           updateField(
                             'recipientPhone',
-                            formatRuPhoneMask(e.target.value)
+                            formatRuPhoneMask(
+                              e.target.value,
+                              form.recipientPhone
+                            )
                           )
                         }
                       />
@@ -888,34 +985,37 @@ export function CartModal({
                   )}
                 </div>
 
-                <div className="cart-field">
-                  <span className="cap-label muted-text">Способ оплаты</span>
-                  <div
-                    className="pill-tabs"
-                    role="radiogroup"
-                    aria-label="Способ оплаты"
-                  >
-                    {DELIVERY_AND_PAYMENT.paymentMethods.map((method) => (
-                      <button
-                        key={method}
-                        type="button"
-                        role="radio"
-                        aria-checked={form.paymentMethod === method}
-                        className={`pill-tab${
-                          form.paymentMethod === method ? ' is-active' : ''
-                        }`}
-                        onClick={() => updateField('paymentMethod', method)}
-                      >
-                        {method}
-                      </button>
-                    ))}
+                {CONFIG.paymentMethods.length > 0 && (
+                  <div className="cart-field">
+                    <span className="cap-label muted-text">Способ оплаты</span>
+                    <div
+                      className="pill-tabs"
+                      role="radiogroup"
+                      aria-label="Способ оплаты"
+                    >
+                      {CONFIG.paymentMethods.map((method) => (
+                        <button
+                          key={method}
+                          type="button"
+                          role="radio"
+                          aria-checked={form.paymentMethod === method}
+                          className={`pill-tab${
+                            form.paymentMethod === method ? ' is-active' : ''
+                          }`}
+                          onClick={() => updateField('paymentMethod', method)}
+                        >
+                          {method}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <label className="cart-field">
                   <span className="cap-label muted-text">Текст открытки</span>
                   <input
                     type="text"
+                    maxLength={250}
                     className="soft-input"
                     placeholder="Пожелания для открытки"
                     value={form.cardText}
@@ -927,24 +1027,69 @@ export function CartModal({
                   <span className="cap-label muted-text">Комментарий</span>
                   <input
                     type="text"
+                    maxLength={300}
                     className="soft-input"
                     placeholder="Пожелания к заказу"
                     value={form.comment}
                     onChange={(e) => updateField('comment', e.target.value)}
                   />
                 </label>
+
+                <div className="cart-field">
+                  <label className="cart-checkbox-row cart-consent-row">
+                    <input
+                      type="checkbox"
+                      checked={form.consentAccepted}
+                      onChange={(e) => {
+                        markTouched('consentAccepted');
+                        updateField('consentAccepted', e.target.checked);
+                      }}
+                    />
+                    <span className="cart-consent-text">
+                      Соглашаюсь с{' '}
+                      <a
+                        href="/privacy"
+                        className="consent-inline-link"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenLegal('privacy');
+                        }}
+                      >
+                        политикой конфиденциальности
+                      </a>{' '}
+                      и даю{' '}
+                      <a
+                        href="/consent"
+                        className="consent-inline-link"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenLegal('consent');
+                        }}
+                      >
+                        согласие на обработку данных
+                      </a>
+                    </span>
+                  </label>
+                  {showError('consentAccepted', consentError) && (
+                    <span className="field-error-text">{consentError}</span>
+                  )}
+                </div>
               </div>
 
               <div className="cart-summary">
                 <div className="cart-summary-top">
                   <span className="body-text">Итого</span>
                   <span className="body-text tabular-price cart-summary-sum">
-                    {formatPrice(totalSum)} ₽
+                    {formatRuPrice(totalSum)} ₽
                   </span>
                 </div>
-                <p className="cart-summary-note">
-                  Стоимость доставки и время подтвердит флорист
-                </p>
+                {CONFIG.deliverySummaryNote && (
+                  <p className="cart-summary-note">
+                    {CONFIG.deliverySummaryNote}
+                  </p>
+                )}
               </div>
 
               {copyNotice && (

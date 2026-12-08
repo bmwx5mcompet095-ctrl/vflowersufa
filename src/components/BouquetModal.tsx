@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bouquet } from '../data';
+import { Bouquet, buildBouquetOrderUrl, formatRuPrice } from '../data';
 import { resolveImageAsset } from '../imageMap';
 import { CloseIcon, ShareIcon } from './BenefitIcons';
 import { ImageZoomModal } from './ImageZoomModal';
@@ -8,11 +8,6 @@ interface BouquetModalProps {
   bouquet: Bouquet | null;
   onClose: () => void;
   onAddToCart: (bouquet: Bouquet, quantity: number) => void;
-  onOrderNow: (bouquet: Bouquet, quantity: number) => void;
-}
-
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat('ru-RU').format(value);
 }
 
 async function copyShareUrl(url: string): Promise<boolean> {
@@ -45,7 +40,6 @@ export function BouquetModal({
   bouquet,
   onClose,
   onAddToCart,
-  onOrderNow,
 }: BouquetModalProps) {
   const [zoomSrc, setZoomSrc] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -105,6 +99,7 @@ export function BouquetModal({
   const hasGallery = resolvedPhotos.length > 1;
   const zoomedAsset = zoomSrc ? resolveImageAsset(zoomSrc) : null;
   const objectPosition = bouquet.focus || 'center 48%';
+  const directOrderUrl = buildBouquetOrderUrl(bouquet, quantity);
 
   const handleGalleryScroll = () => {
     const el = galleryRef.current;
@@ -204,7 +199,7 @@ export function BouquetModal({
                           alt={`Букет «${bouquet.name}» — фото ${idx + 1}`}
                           width={asset.width}
                           height={asset.height}
-                          loading="lazy"
+                          loading={idx === 0 ? 'eager' : 'lazy'}
                           decoding="async"
                           onError={() =>
                             setImgFailed((prev) => ({ ...prev, [raw]: true }))
@@ -244,7 +239,7 @@ export function BouquetModal({
                     alt={`Букет «${bouquet.name}»`}
                     width={resolvedPhotos[0].asset.width}
                     height={resolvedPhotos[0].asset.height}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     onError={() =>
                       setImgFailed((prev) => ({
@@ -299,22 +294,29 @@ export function BouquetModal({
                 <div className="bouquet-meta-row bouquet-total-row">
                   <span className="body-text">Итого</span>
                   <span className="body-text tabular-price bouquet-total-price">
-                    {formatPrice(bouquet.price * quantity)} ₽
+                    {formatRuPrice(bouquet.price * quantity)} ₽
                   </span>
                 </div>
               </div>
 
               <div className="bouquet-modal-actions">
+                {directOrderUrl && (
+                  <a
+                    href={directOrderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary bouquet-action-btn"
+                  >
+                    <span>Заказать</span>
+                  </a>
+                )}
                 <button
                   type="button"
-                  className="btn-primary bouquet-action-btn"
-                  onClick={() => onOrderNow(bouquet, quantity)}
-                >
-                  <span>Заказать этот букет</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn-pill-soft bouquet-action-btn"
+                  className={
+                    directOrderUrl
+                      ? 'btn-pill-soft bouquet-action-btn'
+                      : 'btn-primary bouquet-action-btn'
+                  }
                   onClick={() => {
                     onAddToCart(bouquet, quantity);
                     onClose();

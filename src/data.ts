@@ -1,3 +1,274 @@
+// ============================================================================
+// ЕДИНАЯ КОНФИГУРАЦИЯ МАГАЗИНА (CONFIG)
+// Меняйте только значения ниже — дизайн, цвета, контакты, тексты и каталог
+// обновятся автоматически. Если оставить текстовое поле пустым (''),
+// соответствующий блок или кнопка будут скрыты.
+// ============================================================================
+
+export interface ConfigBouquet {
+  name: string;
+  price: number;
+  photo: string;
+  description: string;
+  id?: string;
+  images?: string[];
+  focus?: string;
+  category?: 'Букеты' | 'Корзины' | string;
+}
+
+export interface ConfigWorkItem {
+  src: string;
+  alt: string;
+  variant?: 'tall' | 'medium';
+  focus?: string;
+}
+
+export interface ConfigBenefitItem {
+  title: string;
+  text: string;
+}
+
+export interface ConfigFaqItem {
+  q: string;
+  a: string;
+}
+
+export interface ShopConfig {
+  shopName: string;
+  slogan: string;
+  subtitle: string;
+  heroCtaLabel: string;
+  heroImage: string;
+  heroFocus: string;
+  logo: string;
+  city: string;
+  phone: string;
+  whatsapp: string;
+  telegram: string;
+  vk: string;
+  address: string;
+  hours: string;
+  mapUrl: string;
+  ratingScore: number;
+  orderLink: string;
+  demo: boolean;
+  colors: {
+    primary: string;
+    accent: string;
+    background: string;
+  };
+  priceNote: string;
+  deliverySummaryNote: string;
+  paymentMethods: string[];
+  benefits: ConfigBenefitItem[];
+  orderSteps: string[];
+  aboutLead: string;
+  aboutFacts: string[];
+  customOrderTitle: string;
+  faq: ConfigFaqItem[];
+  works: ConfigWorkItem[];
+  bouquets: ConfigBouquet[];
+}
+
+const ENV_SITE_URL =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL
+    ? String(import.meta.env.VITE_SITE_URL).trim().replace(/\/+$/, '')
+    : '';
+
+const ENV_WHATSAPP_DIGITS =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_WHATSAPP_PHONE
+    ? String(import.meta.env.VITE_WHATSAPP_PHONE).replace(/\D/g, '')
+    : '';
+
+const DEFAULT_WHATSAPP = ENV_WHATSAPP_DIGITS
+  ? `https://wa.me/${ENV_WHATSAPP_DIGITS}`
+  : 'https://wa.me/79870188818';
+
+export const CONFIG: ShopConfig = {
+  shopName: 'Признание',
+  slogan: '',
+  subtitle: 'Свежие цветы, готовые букеты и цветочные композиции',
+  heroCtaLabel: 'Выбрать букет',
+  heroImage: '/images/priznanie-perfomance.webp',
+  heroFocus: 'center 35%',
+  logo: '/images/priznanie-logo.webp',
+  city: 'Челябинск',
+  phone: '+7 (939) 395-88-88',
+  whatsapp: '',
+  telegram: '',
+  vk: '',
+  address: 'Челябинск, посёлок Западный, микрорайон Конфетти, ул. Дружбы, 1Б',
+  hours: '',
+  mapUrl:
+    'https://yandex.ru/maps/org/priznaniye/156970441324?si=g9hvgwt435uv8qa1mf93zdvjrm',
+  ratingScore: 4.4,
+  orderLink: 'https://t.me/rzv159',
+  demo: true,
+  colors: {
+    primary: '#1A1A1A',
+    accent: '#5E2A35',
+    background: '#F6F3EF',
+  },
+  priceNote: '',
+  deliverySummaryNote: 'Стоимость и время доставки уточняйте при заказе',
+  paymentMethods: ['Картой', 'Наличными', 'Переводом (СБП)'],
+  benefits: [
+    {
+      title: 'Подбор под повод',
+      text: 'Расскажите, кому и по какому поводу. Предложим варианты под ваш бюджет',
+    },
+    {
+      title: 'Фото перед выдачей',
+      text: 'Покажем готовый букет до выдачи, чтобы вы были уверены в выборе',
+    },
+    {
+      title: 'Аккуратная упаковка',
+      text: 'Упакуем так, чтобы букет красиво дошёл до получателя',
+    },
+    {
+      title: 'Заказ без звонков',
+      text: 'Выберите букет, укажите дату и время. Заказ придёт нам в Telegram',
+    },
+  ],
+  orderSteps: [
+    '1. Выберите букет',
+    '2. Укажите адрес, дату и время',
+    '3. Отправьте заказ, флорист подтвердит детали',
+  ],
+  aboutLead:
+    'Магазин цветов «Признание» — посёлок Западный, микрорайон Конфетти, ул. Дружбы, 1Б.',
+  aboutFacts: [
+    '4,4 на Яндекс Картах · 6 отзывов',
+    'Свежие цветы, букеты и композиции в корзинках',
+    'Доставка цветов и самовывоз',
+    'Оплата: Картой, Наличными, Переводом (СБП)',
+  ],
+  customOrderTitle:
+    'Не нашли нужный букет? Напишите, соберём под ваш повод и бюджет',
+  faq: [
+    {
+      q: 'Где находится магазин «Признание»?',
+      a: 'Самовывоз по адресу: Челябинск, посёлок Западный, микрорайон Конфетти, ул. Дружбы, 1Б.',
+    },
+    {
+      q: 'Есть ли доставка цветов?',
+      a: 'Да, доставка есть — стоимость и удобное время уточняются при оформлении заказа.',
+    },
+    {
+      q: 'Можно ли добавить открытку или собрать букет по бюджету?',
+      a: 'Да, укажите пожелания по составу, бюджету и тексту открытки при оформлении заказа.',
+    },
+    {
+      q: 'Какие способы оплаты доступны?',
+      a: 'Оплата картой, наличными или переводом (СБП).',
+    },
+  ],
+  works: [
+    {
+      src: '/images/priznanie-korzinka.webp',
+      alt: 'Композиция «Корзинка» с нежно-розовыми и белыми хризантемами в белой плетёной корзине',
+      variant: 'tall',
+      focus: 'center 55%',
+    },
+    {
+      src: '/images/priznanie-sweet.webp',
+      alt: 'Букет «Sweet» с розовыми розами и белыми хризантемами в мятной упаковке',
+      variant: 'medium',
+      focus: 'center 45%',
+    },
+    {
+      src: '/images/priznanie-love.webp',
+      alt: 'Букет «Love» с малиновыми розами, белыми хризантемами и эвкалиптом в лавандовой упаковке',
+      variant: 'medium',
+      focus: 'center 48%',
+    },
+    {
+      src: '/images/priznanie-rozovy.webp',
+      alt: 'Букет «Розовый» из белых и нежно-розовых хризантем с гипсофилой',
+      variant: 'tall',
+      focus: 'center 48%',
+    },
+    {
+      src: '/images/priznanie-lyubimoy.webp',
+      alt: 'Композиция «Любимой» с розовыми и белыми хризантемами в белой корзинке',
+      variant: 'medium',
+      focus: 'center 52%',
+    },
+    {
+      src: '/images/priznanie-onelove.webp',
+      alt: 'Букет «Onelove» с белыми лилиями, хризантемами и эвкалиптом',
+      variant: 'medium',
+      focus: 'center 45%',
+    },
+  ],
+  bouquets: [
+    {
+      id: 'perfomance',
+      name: 'Букет "Perfomance"',
+      price: 4600,
+      photo: '/images/priznanie-perfomance.webp',
+      description:
+        'Бордовые розы, белые хризантемы, розовые бутоны и эвкалипт в бордовой упаковке',
+      focus: 'center 42%',
+      category: 'Букеты',
+    },
+    {
+      id: 'sweet',
+      name: 'Букет "Sweet"',
+      price: 3650,
+      photo: '/images/priznanie-sweet.webp',
+      description:
+        'Розовые кустовые розы, белые ромашковые хризантемы и гипсофила в мятной упаковке',
+      focus: 'center 45%',
+      category: 'Букеты',
+    },
+    {
+      id: 'wow',
+      name: 'Букет "Wow"',
+      price: 3500,
+      photo: '/images/priznanie-wow.webp',
+      description:
+        'Роза белая эквадор, белый амарантус и зелень в сиреневой упаковке',
+      focus: 'center 45%',
+      category: 'Букеты',
+    },
+    {
+      id: 'onelove',
+      name: 'Букет "Onelove"',
+      price: 3400,
+      photo: '/images/priznanie-onelove.webp',
+      description:
+        'Лилия 2 шт., белые хризантемы и эвкалипт в фиолетово-розовой упаковке',
+      focus: 'center 42%',
+      category: 'Букеты',
+    },
+    {
+      id: 'love',
+      name: 'Букет "Love"',
+      price: 3000,
+      photo: '/images/priznanie-love.webp',
+      description:
+        'Белые хризантемы, малиновые розы и эвкалипт в лавандовой упаковке',
+      focus: 'center 48%',
+      category: 'Букеты',
+    },
+    {
+      id: 'mini',
+      name: 'Корзинка "Mini"',
+      price: 1950,
+      photo: '/images/priznanie-mini.webp',
+      description:
+        'Розовые розы и белые хризантемы в розовой мини-корзинке с лентой',
+      focus: 'center 52%',
+      category: 'Корзины',
+    },
+  ],
+};
+
+// ============================================================================
+// ПРОИЗВОДНЫЕ ТИПЫ И ХЕЛПЕРЫ НА ОСНОВЕ CONFIG
+// ============================================================================
+
 export interface Bouquet {
   id: string;
   name: string;
@@ -5,197 +276,81 @@ export interface Bouquet {
   price: number;
   priceFormatted: string;
   image: string;
-  images?: string[];
+  images: string[];
   focus?: string;
-  category?: 'Букеты' | 'Корзины' | string;
+  category: string;
 }
 
-export interface ShopInfo {
-  name: string;
-  subtitle: string;
-  city: string;
-  address: string;
-  mapUrl: string;
-  phone: string;
-  phoneHref: string;
-  heroImage: string;
-  heroFocus: string;
-  ratingLabel: string;
+export function formatRuPrice(value: number): string {
+  return new Intl.NumberFormat('ru-RU').format(value);
 }
 
-export interface DeliveryAndPaymentInfo {
-  delivery: string;
-  paymentMethods: string[];
-}
-
-export interface MessengersInfo {
-  whatsapp: string;
-  telegram: string;
-  vk: string;
-}
-
-export const showDemoNote = true;
-
-export const SHOP_INFO: ShopInfo = {
-  name: 'В Цветах',
-  subtitle: 'Авторские букеты в Уфе',
-  city: 'Уфа',
-  address: 'Уфа, ул. Энтузиастов, 15',
-  mapUrl: 'https://yandex.ru/maps/org/v_tsvetakh/230508707403',
-  phone: '+7 (987) 018-88-18',
-  phoneHref: 'tel:+79870188818',
-  heroImage: '/images/hero-enthusiastov.webp',
-  heroFocus: 'center 46%',
-  ratingLabel: '4,9 · Яндекс Карты',
+export const SITE_CONFIG = {
+  siteUrl: ENV_SITE_URL,
+  whatsappPhone: CONFIG.whatsapp.replace(/\D/g, ''),
 };
 
-export const ABOUT_FACTS: string[] = [
-  '4,9 на Яндекс Картах · 31 оценка · Хорошее место 2026',
-  'Доставка (стоимость уточняйте у флориста) и самовывоз',
-  'Подарочная упаковка и свадебная флористика',
-  'Удобная парковка у мастерской',
-  'Оплата: Картой, Наличными, Переводом (СБП)',
-];
+export const BOUQUETS: Bouquet[] = CONFIG.bouquets.map((item, idx) => {
+  const photos =
+    item.images && item.images.length > 0
+      ? item.images.filter(Boolean)
+      : item.photo
+      ? [item.photo]
+      : [];
 
-export const MESSENGERS: MessengersInfo = {
-  whatsapp: 'https://wa.me/79870188818',
-  telegram: 'https://t.me/+79870188818',
-  vk: 'https://vk.ru/club240705181',
-};
+  return {
+    id: item.id?.trim() || `bouquet-${idx + 1}`,
+    name: item.name,
+    composition: item.description,
+    price: item.price,
+    priceFormatted: formatRuPrice(item.price),
+    image: item.photo || photos[0] || '',
+    images: photos,
+    focus: item.focus,
+    category: item.category?.trim() || 'Букеты',
+  };
+});
 
-export const BOUQUETS: Bouquet[] = [
-  {
-    id: 'bely-shyolk',
-    name: 'Белый шёлк',
-    composition:
-      'Кремово-белые бутоны в белой матовой упаковке со светлыми атласными лентами',
-    price: 4500,
-    priceFormatted: '4 500',
-    image: '/images/nyud-white-roses.webp',
-    images: ['/images/nyud-white-roses.webp'],
-    focus: 'center 52%',
-    category: 'Букеты',
-  },
-  {
-    id: 'slivochny-kashemir',
-    name: 'Сливочный кашемир',
-    composition:
-      'Сливочно-кремовые, белые и нежно-розовые оттенки в пудровой упаковке',
-    price: 3900,
-    priceFormatted: '3 900',
-    image: '/images/work-cream-roses.webp',
-    images: ['/images/work-cream-roses.webp'],
-    focus: 'center 48%',
-    category: 'Букеты',
-  },
-  {
-    id: 'yagodny-barhat',
-    name: 'Ягодный бархат',
-    composition:
-      'Малиновые, розовые и бордовые бутоны с матовой зеленью в пудровой упаковке',
-    price: 4200,
-    priceFormatted: '4 200',
-    image: '/images/work-pink-carnations.webp',
-    images: ['/images/work-pink-carnations.webp'],
-    focus: 'center 45%',
-    category: 'Букеты',
-  },
-  {
-    id: 'nebo-i-persik',
-    name: 'Небо и персик',
-    composition:
-      'Небесно-голубые, персиковые и сливочно-белые оттенки в кремовой упаковке',
-    price: 4600,
-    priceFormatted: '4 600',
-    image: '/images/work-blue-peach.webp',
-    images: ['/images/work-blue-peach.webp'],
-    focus: 'center 50%',
-    category: 'Букеты',
-  },
-  {
-    id: 'tyoploe-utro',
-    name: 'Тёплое утро',
-    composition:
-      'Персиковые, розовые, белые и солнечно-жёлтые оттенки в розовой упаковке',
-    price: 3600,
-    priceFormatted: '3 600',
-    image: '/images/work-gerbera-lily.webp',
-    images: ['/images/work-gerbera-lily.webp'],
-    focus: 'center 46%',
-    category: 'Букеты',
-  },
-  {
-    id: 'zhemchuzhnaya-vual',
-    name: 'Жемчужная вуаль',
-    composition:
-      'Пудрово-розовые, малиновые и молочно-белые оттенки с жемчужными нитями',
-    price: 5400,
-    priceFormatted: '5 400',
-    image: '/images/weddings-hydrangea.webp',
-    images: ['/images/weddings-hydrangea.webp'],
-    focus: 'center 48%',
-    category: 'Букеты',
-  },
-  {
-    id: 'grafit-i-bordo',
-    name: 'Графит и бордо',
-    composition:
-      'Бордовые и пудрово-розовые оттенки с декоративными перьями в чёрной упаковке',
-    price: 3800,
-    priceFormatted: '3 800',
-    image: '/images/chisty-stil.webp',
-    images: ['/images/chisty-stil.webp'],
-    focus: 'center 48%',
-    category: 'Букеты',
-  },
-  {
-    id: 'bely-polden',
-    name: 'Белый полдень',
-    composition:
-      'Пышная воздушная охапка в белоснежных оттенках со светлыми лентами',
-    price: 4100,
-    priceFormatted: '4 100',
-    image: '/images/work-chamomile.webp',
-    images: ['/images/work-chamomile.webp'],
-    focus: 'center 46%',
-    category: 'Букеты',
-  },
-  {
-    id: 'pudrovy-sad',
-    name: 'Пудровый сад',
-    composition:
-      'Пастельно-розовые, сливочные и белые оттенки с серебристой зеленью',
-    price: 5200,
-    priceFormatted: '5 200',
-    image: '/images/hero-enthusiastov.webp',
-    images: ['/images/hero-enthusiastov.webp'],
-    focus: 'center 46%',
-    category: 'Букеты',
-  },
-  {
-    id: 'lavandovy-rassvet',
-    name: 'Лавандовый рассвет',
-    composition:
-      'Сиреневые, нежно-лиловые и кремовые оттенки в лавандовой тишью',
-    price: 4300,
-    priceFormatted: '4 300',
-    image: '/images/work-lilac.webp',
-    images: ['/images/work-lilac.webp'],
-    focus: 'center 52%',
-    category: 'Букеты',
-  },
-];
-
-export const DELIVERY_AND_PAYMENT: DeliveryAndPaymentInfo = {
-  delivery: 'Доставка есть, стоимость уточняйте у флориста в чате',
-  paymentMethods: ['Картой', 'Наличными', 'Переводом (СБП)'],
-};
-
-export function buildWhatsAppOrderUrl(bouquet?: Bouquet | null): string {
-  if (!bouquet) {
-    return MESSENGERS.whatsapp;
+export function buildPhoneHref(phone: string): string {
+  const trimmed = phone.trim();
+  if (!trimmed) return '';
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.length === 11 && digits.startsWith('8')) {
+    return `tel:+7${digits.slice(1)}`;
   }
+  return trimmed.startsWith('+') ? `tel:+${digits}` : `tel:+${digits}`;
+}
 
-  const text = `Здравствуйте! Хочу заказать букет «${bouquet.name}» за ${bouquet.priceFormatted} ₽`;
-  return `${MESSENGERS.whatsapp}?text=${encodeURIComponent(text)}`;
+export function buildOrderUrlWithText(baseLink: string, text: string): string {
+  const trimmed = baseLink.trim();
+  if (!trimmed) return '';
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    parsed.searchParams.set('text', text);
+    return parsed.toString();
+  } catch {
+    return '';
+  }
+}
+
+export function buildBouquetOrderUrl(
+  bouquet?: Bouquet | null,
+  quantity = 1
+): string {
+  const base = CONFIG.orderLink.trim();
+  if (!base) return '';
+  if (!bouquet) return base;
+
+  const total = bouquet.price * Math.max(1, quantity);
+  const text =
+    quantity > 1
+      ? `Здравствуйте! Хочу заказать букет «${bouquet.name}» (${quantity} шт.) за ${formatRuPrice(total)} ₽`
+      : `Здравствуйте! Хочу заказать букет «${bouquet.name}» за ${bouquet.priceFormatted} ₽`;
+
+  return buildOrderUrlWithText(base, text);
 }

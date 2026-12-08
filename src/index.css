@@ -326,6 +326,7 @@ input {
 .brand-wordmark {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
   font-family: var(--font-serif);
   font-size: 22px;
@@ -333,6 +334,34 @@ input {
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.brand-logo-img {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.header-demo-row {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.header-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(26, 26, 26, 0.08);
+  box-shadow: var(--shadow-soft);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
 }
 
 .header-actions {
@@ -658,7 +687,12 @@ input {
   }
 }
 
-.yandex-rating-text,
+.yandex-rating-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .yandex-rating-score {
   white-space: nowrap;
 }
@@ -1002,11 +1036,11 @@ input {
   text-overflow: ellipsis;
 }
 
-/* Fixed height for 2-line description so card text never overlaps */
+/* Minimum 2-line height aligns prices while preventing vertical clipping on custom font sizes */
 .bouquet-composition {
   margin: 4px 0 8px;
   width: 100%;
-  height: 40px;
+  min-height: 40px;
   font-size: 14px;
   line-height: 20px;
   color: var(--ink-muted);
@@ -1286,9 +1320,147 @@ input {
 .site-footer {
   padding: 24px 8px 8px;
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-brand-row {
+  display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 16px;
+}
+
+.footer-legal-nav,
+.footer-links-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.footer-legal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(82, 82, 82, 0.35);
+}
+
+.footer-legal-link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* Legal Document Pages */
+.legal-main {
+  padding-top: 24px;
+}
+
+.legal-back-row {
+  margin-bottom: 16px;
+}
+
+.legal-article {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.legal-title {
+  font-size: clamp(30px, 6.8vw, 44px);
+}
+
+.legal-review-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background-color: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--accent);
+}
+
+.legal-sections {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.legal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legal-section-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.legal-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-sibling-nav {
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(26, 26, 26, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legal-sibling-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legal-sibling-links .pill-tab {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Cart Consent Row */
+.cart-consent-row {
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.cart-consent-row input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.cart-consent-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.consent-inline-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.consent-inline-link:hover {
+  color: var(--accent);
 }
 
 /* Cart Added Toast */

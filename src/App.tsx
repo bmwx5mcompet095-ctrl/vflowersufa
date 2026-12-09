@@ -206,14 +206,14 @@ export default function App() {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    if (CONFIG.colors.primary) {
-      root.style.setProperty('--ink', CONFIG.colors.primary);
+    if (CONFIG.colors.primary.trim()) {
+      root.style.setProperty('--ink', CONFIG.colors.primary.trim());
     }
-    if (CONFIG.colors.accent) {
-      root.style.setProperty('--accent', CONFIG.colors.accent);
+    if (CONFIG.colors.accent.trim()) {
+      root.style.setProperty('--accent', CONFIG.colors.accent.trim());
     }
-    if (CONFIG.colors.background) {
-      root.style.setProperty('--bg', CONFIG.colors.background);
+    if (CONFIG.colors.background?.trim()) {
+      root.style.setProperty('--bg', CONFIG.colors.background.trim());
     }
   }, []);
 
@@ -283,6 +283,16 @@ export default function App() {
     if (shopName) {
       setMetaContent('meta[property="og:site_name"]', shopName);
     }
+    if (CONFIG.colors.background?.trim()) {
+      setMetaContent('meta[name="theme-color"]', CONFIG.colors.background.trim());
+    }
+    if (heroImage) {
+      const absHero = heroImage.startsWith('http')
+        ? heroImage
+        : `${baseOrigin}${heroImage}`;
+      setMetaContent('meta[property="og:image"]', absHero);
+      setMetaContent('meta[name="twitter:image"]', absHero);
+    }
     setMetaContent('meta[name="twitter:title"]', title);
     setMetaContent('meta[name="twitter:description"]', description);
 
@@ -296,7 +306,7 @@ export default function App() {
       document.head.appendChild(ogUrlEl);
     }
     ogUrlEl.setAttribute('content', canonicalUrl);
-  }, [activeLegalSlug, detailBouquet, shopName, city, address, subtitle]);
+  }, [activeLegalSlug, detailBouquet, shopName, city, address, subtitle, heroImage]);
 
   // Open shared ?bouquet=<id> link automatically on initial mount
   useEffect(() => {
@@ -481,7 +491,7 @@ export default function App() {
     ...(CONFIG.colors.accent.trim()
       ? { '--accent': CONFIG.colors.accent.trim() }
       : {}),
-    ...(CONFIG.colors.background.trim()
+    ...(CONFIG.colors.background?.trim()
       ? { '--bg': CONFIG.colors.background.trim() }
       : {}),
   } as CSSProperties;
@@ -668,63 +678,65 @@ export default function App() {
       ) : (
         <main id="top" className="main-container">
           {/* 1. Hero */}
-          <section className="hero-section">
-            <div
-              className="hero-card"
-              style={{ backgroundColor: heroAsset.placeholderBg }}
-            >
-              {heroImage && !heroImgFailed && (
-                <img
-                  src={heroAsset.src}
-                  alt={shopName ? `${shopName} — авторский букет` : 'Авторский букет'}
-                  width={heroAsset.width}
-                  height={heroAsset.height}
-                  decoding="async"
-                  onError={() => setHeroImgFailed(true)}
-                  className="hero-card-img"
-                  style={{ objectPosition: CONFIG.heroFocus || 'center 46%' }}
-                  {...highPriorityImgProps}
-                />
-              )}
-              <div className="hero-scrim" aria-hidden="true" />
+          {(heroImage || mapUrl || titleWords.length > 0 || subtitle) && (
+            <section className="hero-section">
+              <div
+                className="hero-card"
+                style={{ backgroundColor: heroAsset.placeholderBg }}
+              >
+                {heroImage && !heroImgFailed && (
+                  <img
+                    src={heroAsset.src}
+                    alt={shopName ? `${shopName} — авторский букет` : 'Авторский букет'}
+                    width={heroAsset.width}
+                    height={heroAsset.height}
+                    decoding="async"
+                    onError={() => setHeroImgFailed(true)}
+                    className="hero-card-img"
+                    style={{ objectPosition: CONFIG.heroFocus || 'center 46%' }}
+                    {...highPriorityImgProps}
+                  />
+                )}
+                <div className="hero-scrim" aria-hidden="true" />
 
-              {mapUrl && (
-                <div className="hero-top-badge">
-                  <YandexRatingPill variant="hero" />
-                </div>
-              )}
+                {mapUrl && (
+                  <div className="hero-top-badge">
+                    <YandexRatingPill variant="hero" />
+                  </div>
+                )}
 
-              <div className="hero-card-content">
-                {titleWords.length > 0 && (
-                  <h1 className="display-title hero-title">
-                    {titleWords.map((word, idx) => (
-                      <span key={`${word}-${idx}`} className="word-mask">
-                        <span
-                          className="word-rise"
-                          style={{ '--word-index': idx } as CSSProperties}
-                        >
-                          {word}
-                          {idx < titleWords.length - 1 ? '\u00A0' : ''}
+                <div className="hero-card-content">
+                  {titleWords.length > 0 && (
+                    <h1 className="display-title hero-title">
+                      {titleWords.map((word, idx) => (
+                        <span key={`${word}-${idx}`} className="word-mask">
+                          <span
+                            className="word-rise"
+                            style={{ '--word-index': idx } as CSSProperties}
+                          >
+                            {word}
+                            {idx < titleWords.length - 1 ? '\u00A0' : ''}
+                          </span>
                         </span>
-                      </span>
-                    ))}
-                  </h1>
-                )}
+                      ))}
+                    </h1>
+                  )}
 
-                {subtitle && (
-                  <p className="body-text hero-subtitle hero-seq-1">
-                    {subtitle}
-                  </p>
-                )}
+                  {subtitle && (
+                    <p className="body-text hero-subtitle hero-seq-1">
+                      {subtitle}
+                    </p>
+                  )}
 
-                {heroCtaLabel && bouquetsWithPhotos.length > 0 && (
-                  <a href="#catalog" className="btn-primary hero-cta hero-seq-2">
-                    <span>{heroCtaLabel}</span>
-                  </a>
-                )}
+                  {heroCtaLabel && bouquetsWithPhotos.length > 0 && (
+                    <a href="#catalog" className="btn-primary hero-cta hero-seq-2">
+                      <span>{heroCtaLabel}</span>
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* 2. Catalog */}
           {bouquetsWithPhotos.length > 0 && (

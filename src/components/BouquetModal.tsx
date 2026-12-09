@@ -258,7 +258,9 @@ export function BouquetModal({
                 {bouquet.name}
               </h2>
 
-              <p className="body-text muted-text">{bouquet.composition}</p>
+              {bouquet.composition && (
+                <p className="body-text muted-text">{bouquet.composition}</p>
+              )}
 
               <div className="bouquet-meta-rows">
                 <div className="bouquet-meta-row">

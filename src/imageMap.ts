@@ -8,77 +8,47 @@ export interface ImageAssetMeta {
 }
 
 const IMAGE_ASSET_MAP: Record<string, ImageAssetMeta> = {
-  '/images/logo.webp': {
-    src: '/images/logo.webp',
-    width: 828,
-    height: 830,
-    placeholderBg: '#EFEAE3',
+  '/images/klever-logo.webp': {
+    src: '/images/klever-logo.webp',
+    width: 125,
+    height: 126,
+    placeholderBg: '#6B3447',
   },
-  '/images/hero-enthusiastov.webp': {
-    src: '/images/hero-enthusiastov.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#E8DFDC',
-  },
-  '/images/weddings-hydrangea.webp': {
-    src: '/images/weddings-hydrangea.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#EADCE0',
-  },
-  '/images/nyud-white-roses.webp': {
-    src: '/images/nyud-white-roses.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#EAE7E4',
-  },
-  '/images/chisty-stil.webp': {
-    src: '/images/chisty-stil.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#E6D8DD',
-  },
-  '/images/work-pink-carnations.webp': {
-    src: '/images/work-pink-carnations.webp',
-    width: 872,
-    height: 1226,
-    placeholderBg: '#EAD9DE',
-  },
-  '/images/work-cream-roses.webp': {
-    src: '/images/work-cream-roses.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#EAE4DE',
-  },
-  '/images/work-blue-peach.webp': {
-    src: '/images/work-blue-peach.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#DCE3E8',
-  },
-  '/images/work-gerbera-lily.webp': {
-    src: '/images/work-gerbera-lily.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#EADDE1',
-  },
-  '/images/work-chamomile.webp': {
-    src: '/images/work-chamomile.webp',
-    width: 743,
-    height: 1280,
-    placeholderBg: '#E7ECEB',
-  },
-  '/images/work-lilac.webp': {
-    src: '/images/work-lilac.webp',
-    width: 960,
-    height: 1280,
-    placeholderBg: '#E3DCEB',
-  },
-  '/images/work-grass.webp': {
-    src: '/images/work-grass.webp',
-    width: 896,
+  '/images/klever-blue-white.webp': {
+    src: '/images/klever-blue-white.webp',
+    width: 675,
     height: 1200,
-    placeholderBg: '#EAE6DF',
+    placeholderBg: '#DFE8E7',
+  },
+  '/images/klever-lilac.webp': {
+    src: '/images/klever-lilac.webp',
+    width: 675,
+    height: 1200,
+    placeholderBg: '#E6DDEC',
+  },
+  '/images/klever-green.webp': {
+    src: '/images/klever-green.webp',
+    width: 675,
+    height: 1200,
+    placeholderBg: '#E3ECDD',
+  },
+  '/images/klever-roses.webp': {
+    src: '/images/klever-roses.webp',
+    width: 675,
+    height: 1200,
+    placeholderBg: '#EDE2DF',
+  },
+  '/images/klever-mix.webp': {
+    src: '/images/klever-mix.webp',
+    width: 675,
+    height: 1200,
+    placeholderBg: '#EEDEE5',
+  },
+  '/images/klever-basket.webp': {
+    src: '/images/klever-basket.webp',
+    width: 675,
+    height: 1200,
+    placeholderBg: '#EAE4EB',
   },
 };
 
@@ -90,8 +60,8 @@ export function resolveImageAsset(rawPath: string): ImageAssetMeta {
 
   return {
     src: rawPath,
-    width: 960,
-    height: 1280,
+    width: 675,
+    height: 1200,
     placeholderBg: '#ECE7E0',
   };
 }

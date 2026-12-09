@@ -55,7 +55,7 @@ export interface ShopConfig {
   colors: {
     primary: string;
     accent: string;
-    background: string;
+    background?: string;
   };
   priceNote: string;
   deliverySummaryNote: string;
@@ -75,33 +75,25 @@ const ENV_SITE_URL =
     ? String(import.meta.env.VITE_SITE_URL).trim().replace(/\/+$/, '')
     : '';
 
-const ENV_WHATSAPP_DIGITS =
-  typeof import.meta !== 'undefined' && import.meta.env?.VITE_WHATSAPP_PHONE
-    ? String(import.meta.env.VITE_WHATSAPP_PHONE).replace(/\D/g, '')
-    : '';
-
-const DEFAULT_WHATSAPP = ENV_WHATSAPP_DIGITS
-  ? `https://wa.me/${ENV_WHATSAPP_DIGITS}`
-  : 'https://wa.me/79870188818';
-
 export const CONFIG: ShopConfig = {
-  shopName: 'Признание',
-  slogan: '',
-  subtitle: 'Свежие цветы, готовые букеты и цветочные композиции',
+  shopName: 'Клевер',
+  slogan: 'Цветы с доставкой во Владивостоке',
+  subtitle:
+    'В цветочном салоне «Клевер» вас ждут свежие цветы и букеты на любой вкус и случай',
   heroCtaLabel: 'Выбрать букет',
-  heroImage: '/images/priznanie-perfomance.webp',
-  heroFocus: 'center 35%',
-  logo: '/images/priznanie-logo.webp',
-  city: 'Челябинск',
-  phone: '+7 (939) 395-88-88',
+  heroImage: '/images/klever-roses.webp',
+  heroFocus: 'center 52%',
+  logo: '/images/klever-logo.webp',
+  city: 'Владивосток',
+  phone: '',
   whatsapp: '',
   telegram: '',
   vk: '',
-  address: 'Челябинск, посёлок Западный, микрорайон Конфетти, ул. Дружбы, 1Б',
-  hours: '',
+  address: 'Владивосток, Светланская ул., 21',
+  hours: 'до 20:00',
   mapUrl:
-    'https://yandex.ru/maps/org/priznaniye/156970441324?si=g9hvgwt435uv8qa1mf93zdvjrm',
-  ratingScore: 4.4,
+    'https://yandex.ru/maps/org/klever/171256549816?si=g9hvgwt435uv8qa1mf93zdvjrm',
+  ratingScore: 4.9,
   orderLink: 'https://t.me/rzv159',
   demo: true,
   colors: {
@@ -136,23 +128,23 @@ export const CONFIG: ShopConfig = {
     '3. Отправьте заказ, флорист подтвердит детали',
   ],
   aboutLead:
-    'Магазин цветов «Признание» — посёлок Западный, микрорайон Конфетти, ул. Дружбы, 1Б.',
+    'Магазин цветов «Клевер» во Владивостоке — Светланская ул., 21.',
   aboutFacts: [
-    '4,4 на Яндекс Картах · 6 отзывов',
-    'Свежие цветы, букеты и композиции в корзинках',
-    'Доставка цветов и самовывоз',
+    '4,9 на Яндекс Картах · 23 отзыва',
+    'Свежие цветы и букеты на любой вкус и случай',
+    'Доставка во Владивостоке и самовывоз (до 20:00)',
     'Оплата: Картой, Наличными, Переводом (СБП)',
   ],
   customOrderTitle:
     'Не нашли нужный букет? Напишите, соберём под ваш повод и бюджет',
   faq: [
     {
-      q: 'Где находится магазин «Признание»?',
-      a: 'Самовывоз по адресу: Челябинск, посёлок Западный, микрорайон Конфетти, ул. Дружбы, 1Б.',
+      q: 'Где находится магазин «Клевер» и как вы работаете?',
+      a: 'Самовывоз по адресу: Владивосток, Светланская ул., 21. Магазин открыт до 20:00.',
     },
     {
-      q: 'Есть ли доставка цветов?',
-      a: 'Да, доставка есть — стоимость и удобное время уточняются при оформлении заказа.',
+      q: 'Есть ли доставка по Владивостоку?',
+      a: 'Да, доставка во Владивостоке есть — стоимость и удобное время уточняются при оформлении заказа.',
     },
     {
       q: 'Можно ли добавить открытку или собрать букет по бюджету?',
@@ -165,102 +157,102 @@ export const CONFIG: ShopConfig = {
   ],
   works: [
     {
-      src: '/images/priznanie-korzinka.webp',
-      alt: 'Композиция «Корзинка» с нежно-розовыми и белыми хризантемами в белой плетёной корзине',
+      src: '/images/klever-blue-white.webp',
+      alt: 'Букет с белыми хризантемами, синими орхидеями и статицей в мятной упаковке',
+      variant: 'tall',
+      focus: 'center 48%',
+    },
+    {
+      src: '/images/klever-lilac.webp',
+      alt: 'Букет из сиреневых хризантем с белой гипсофилой в лавандовой упаковке',
+      variant: 'medium',
+      focus: 'center 52%',
+    },
+    {
+      src: '/images/klever-green.webp',
+      alt: 'Букет с белыми и зелёными гвоздиками и альстромерией в салатовой упаковке',
+      variant: 'medium',
+      focus: 'center 46%',
+    },
+    {
+      src: '/images/klever-roses.webp',
+      alt: 'Букет из красных роз с гипсофилой в кремовой упаковке',
       variant: 'tall',
       focus: 'center 55%',
     },
     {
-      src: '/images/priznanie-sweet.webp',
-      alt: 'Букет «Sweet» с розовыми розами и белыми хризантемами в мятной упаковке',
-      variant: 'medium',
-      focus: 'center 45%',
-    },
-    {
-      src: '/images/priznanie-love.webp',
-      alt: 'Букет «Love» с малиновыми розами, белыми хризантемами и эвкалиптом в лавандовой упаковке',
+      src: '/images/klever-mix.webp',
+      alt: 'Пышный букет из белых, розовых и голубых хризантем в малиновой упаковке',
       variant: 'medium',
       focus: 'center 48%',
     },
     {
-      src: '/images/priznanie-rozovy.webp',
-      alt: 'Букет «Розовый» из белых и нежно-розовых хризантем с гипсофилой',
-      variant: 'tall',
-      focus: 'center 48%',
-    },
-    {
-      src: '/images/priznanie-lyubimoy.webp',
-      alt: 'Композиция «Любимой» с розовыми и белыми хризантемами в белой корзинке',
+      src: '/images/klever-basket.webp',
+      alt: 'Цветочная композиция в сиреневой сумочке с розами и альстромерией',
       variant: 'medium',
       focus: 'center 52%',
-    },
-    {
-      src: '/images/priznanie-onelove.webp',
-      alt: 'Букет «Onelove» с белыми лилиями, хризантемами и эвкалиптом',
-      variant: 'medium',
-      focus: 'center 45%',
     },
   ],
   bouquets: [
     {
-      id: 'perfomance',
-      name: 'Букет "Perfomance"',
-      price: 4600,
-      photo: '/images/priznanie-perfomance.webp',
-      description:
-        'Бордовые розы, белые хризантемы, розовые бутоны и эвкалипт в бордовой упаковке',
-      focus: 'center 42%',
-      category: 'Букеты',
-    },
-    {
-      id: 'sweet',
-      name: 'Букет "Sweet"',
-      price: 3650,
-      photo: '/images/priznanie-sweet.webp',
-      description:
-        'Розовые кустовые розы, белые ромашковые хризантемы и гипсофила в мятной упаковке',
-      focus: 'center 45%',
-      category: 'Букеты',
-    },
-    {
-      id: 'wow',
-      name: 'Букет "Wow"',
+      id: 'klever-1',
+      name: 'Букет',
       price: 3500,
-      photo: '/images/priznanie-wow.webp',
+      photo: '/images/klever-blue-white.webp',
       description:
-        'Роза белая эквадор, белый амарантус и зелень в сиреневой упаковке',
-      focus: 'center 45%',
-      category: 'Букеты',
-    },
-    {
-      id: 'onelove',
-      name: 'Букет "Onelove"',
-      price: 3400,
-      photo: '/images/priznanie-onelove.webp',
-      description:
-        'Лилия 2 шт., белые хризантемы и эвкалипт в фиолетово-розовой упаковке',
-      focus: 'center 42%',
-      category: 'Букеты',
-    },
-    {
-      id: 'love',
-      name: 'Букет "Love"',
-      price: 3000,
-      photo: '/images/priznanie-love.webp',
-      description:
-        'Белые хризантемы, малиновые розы и эвкалипт в лавандовой упаковке',
+        'Белые хризантемы, синие орхидеи и фиолетовая статица в мятной упаковке',
       focus: 'center 48%',
       category: 'Букеты',
     },
     {
-      id: 'mini',
-      name: 'Корзинка "Mini"',
-      price: 1950,
-      photo: '/images/priznanie-mini.webp',
+      id: 'klever-2',
+      name: 'Букет',
+      price: 2500,
+      photo: '/images/klever-lilac.webp',
       description:
-        'Розовые розы и белые хризантемы в розовой мини-корзинке с лентой',
+        'Сиреневые хризантемы с белой гипсофилой в лавандовой упаковке',
       focus: 'center 52%',
-      category: 'Корзины',
+      category: 'Букеты',
+    },
+    {
+      id: 'klever-3',
+      name: 'Букет',
+      price: 3000,
+      photo: '/images/klever-green.webp',
+      description:
+        'Белые и зелёные гвоздики, альстромерия и сиреневая статица в салатовой упаковке',
+      focus: 'center 46%',
+      category: 'Букеты',
+    },
+    {
+      id: 'klever-4',
+      name: 'Букет',
+      price: 3500,
+      photo: '/images/klever-roses.webp',
+      description:
+        'Красные розы с белой гипсофилой и зеленью в кремовой упаковке',
+      focus: 'center 55%',
+      category: 'Букеты',
+    },
+    {
+      id: 'klever-5',
+      name: 'Букет',
+      price: 3500,
+      photo: '/images/klever-mix.webp',
+      description:
+        'Белые, розовые и голубые хризантемы с гипсофилой в малиновой упаковке',
+      focus: 'center 48%',
+      category: 'Букеты',
+    },
+    {
+      id: 'klever-6',
+      name: 'Букет',
+      price: 1500,
+      photo: '/images/klever-basket.webp',
+      description:
+        'Розовые и бордовые розы, белая хризантема и альстромерия в сиреневой сумочке',
+      focus: 'center 52%',
+      category: 'Букеты',
     },
   ],
 };
@@ -349,8 +341,8 @@ export function buildBouquetOrderUrl(
   const total = bouquet.price * Math.max(1, quantity);
   const text =
     quantity > 1
-      ? `Здравствуйте! Хочу заказать букет «${bouquet.name}» (${quantity} шт.) за ${formatRuPrice(total)} ₽`
-      : `Здравствуйте! Хочу заказать букет «${bouquet.name}» за ${bouquet.priceFormatted} ₽`;
+      ? `Здравствуйте! Хочу заказать «${bouquet.name}» (${quantity} шт.) за ${formatRuPrice(total)} ₽`
+      : `Здравствуйте! Хочу заказать «${bouquet.name}» за ${bouquet.priceFormatted} ₽`;
 
   return buildOrderUrlWithText(base, text);
 }

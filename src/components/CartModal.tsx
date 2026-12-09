@@ -427,12 +427,15 @@ export function CartModal({
   const whatsappUrl = whatsappRaw
     ? buildOrderUrlWithText(whatsappRaw, orderText)
     : '';
+  const telegramOrderUrl = telegramRaw
+    ? buildOrderUrlWithText(telegramRaw, orderText) || telegramRaw
+    : '';
   const customOrderLinkUrl =
-    orderLinkRaw && orderLinkRaw !== whatsappRaw
+    orderLinkRaw && orderLinkRaw !== whatsappRaw && orderLinkRaw !== telegramRaw
       ? buildOrderUrlWithText(orderLinkRaw, orderText)
       : '';
   const hasAnyChannel = Boolean(
-    whatsappUrl || customOrderLinkUrl || telegramRaw || vkRaw
+    whatsappUrl || customOrderLinkUrl || telegramOrderUrl || vkRaw
   );
 
   const handleCopyOnly = async () => {
@@ -619,9 +622,9 @@ export function CartModal({
                   </a>
                 )}
 
-                {telegramRaw && (
+                {telegramOrderUrl && (
                   <a
-                    href={telegramRaw}
+                    href={telegramOrderUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="messenger-pill-row"
